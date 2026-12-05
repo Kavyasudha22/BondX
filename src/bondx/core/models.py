@@ -45,9 +45,16 @@ class BondTerms:
             raise ValueError("issue_date must be before maturity_date")
 
         # Validate coupon frequency.
+        if (
+            not isinstance(self.coupon_frequency_per_year, int)
+            or isinstance(self.coupon_frequency_per_year, bool)
+        ):
+            raise TypeError("coupon_frequency_per_year must be an integer")
+        
         allowed_frequencies = {1, 2, 3, 4, 6, 12}
 
         if self.coupon_frequency_per_year not in allowed_frequencies:
             raise ValueError(
-                "coupon_frequency_per_year must be 1, 2, 4, or 12"
+                "coupon_frequency_per_year must be one of 1, 2, 3, 4, 6, or 12"
             )
+        
