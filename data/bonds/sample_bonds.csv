@@ -1,0 +1,6 @@
+﻿instrument_id,face_value,annual_coupon_rate,issue_date,maturity_date,coupon_frequency_per_year,day_count_convention
+BOND-001,1000,0.06,2025-01-01,2030-01-01,2,actual_365_fixed
+BOND-002,1000,0.05,2024-01-01,2029-01-01,2,actual_365_fixed
+BOND-003,1000,0.045,2025-01-01,2030-01-01,4,actual_365_fixed
+BOND-004,1000,0.055,2024-01-01,2031-01-01,2,actual_365_fixed
+BOND-005,1000,0.04,2025-01-01,2032-01-01,1,actual_365_fixed
