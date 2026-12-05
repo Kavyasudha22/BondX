@@ -3,37 +3,39 @@
 **Candidate Name:** Issarapu Kavya Sudha
 **Institution & Roll Identifier:** VIT AP University | 23BCE9379
 **GitHub Repository:** https://github.com/Kavyasudha22/BondX
-**Target Commit Hash:** 198c12a667a34949b165be7616abfe55b5ccaedc
+**Target Commit Hash:** 54b717545edf4d1959bf747fd6d305bed47ae743
 
 ## 1. Problem Definition
 
-Bond pricing involves more than discounting future coupon payments. Different contractual terms, payment schedules, day-count conventions, settlement dates, and market observations can all affect the final valuation. Small inconsistencies in these calculations can produce misleading prices and risk estimates.
+Bond pricing involves more than discounting future coupon payments. Contractual terms, payment schedules, day-count conventions, settlement dates, and market observations can all affect the final valuation. Inconsistent calculations can produce misleading prices and risk estimates.
 
-BondX was developed to address this problem through a deterministic bond valuation engine that handles contractual cash flows, market data, yield calculations, risk measures, and price elasticity of demand within one workflow.
+BondX addresses this problem through a deterministic bond valuation engine that handles contractual cash flows, market data, yield calculations, risk measures, and price elasticity of demand within one workflow.
 
 ## 2. Solution Approach and Use Case
 
-The workflow is designed around a straightforward process:
+The workflow follows these steps:
 
 1. Load bond contractual details, market quotes, and demand observations from CSV files.
-2. Validate the input data and match market quotes with their corresponding bond instruments.
-3. Generate coupon and principal payment schedules using the selected bond conventions.
+2. Validate input data and match market quotes with their corresponding instruments.
+3. Generate coupon and principal payment schedules using supported bond conventions.
 4. Calculate accrued interest, clean price, and dirty price.
 5. Determine the yield implied by the observed market price.
-6. Calculate duration and convexity to understand price sensitivity.
+6. Calculate duration and convexity to evaluate price sensitivity.
 7. Estimate demand elasticity using the midpoint method.
 
-The implementation separates contractual bond information from market observations. This makes it easier to validate inputs and change market data without modifying bond definitions.
+The implementation separates contractual bond information from market observations, allowing market data to be updated without modifying bond definitions.
 
 ## 3. User Interface Design
 
-BondX currently uses a command-line interface rather than a graphical interface. The default command, `python -m bondx`, processes the supplied sample data and displays valuation and risk results for the available instruments. Users can also select an individual instrument using its ID.
+BondX provides a command-line interface and an optional Streamlit dashboard. The command `python -m bondx` processes the supplied sample data and displays valuation and risk results. Users can also select an individual instrument using its ID.
+
+The dashboard allows users to enter bond terms, select coupon frequencies and supported day-count conventions, and calculate bond valuation and risk metrics. It also displays cash-flow schedules, a cash-flow chart, yield to maturity, and price elasticity. The dashboard calls the existing BondX analytics functions rather than implementing a separate pricing engine.
 
 ## 4. System Architecture and Technical Approach
 
 The application is organized into separate modules for core bond models, financial conventions, analytics, and market-data processing.
 
-Python's `Decimal` arithmetic is used for financial calculations to reduce precision problems associated with binary floating-point numbers. Immutable data models help keep validated bond terms consistent during calculations.
+Python's `Decimal` arithmetic is used for financial calculations to reduce precision problems associated with binary floating-point numbers. Immutable data models help maintain validated bond terms during calculations.
 
 Cash flows are discounted to determine bond value. Yield to maturity is obtained through a bounded numerical bisection solver. The risk module calculates Macaulay duration, modified duration, and convexity.
 
@@ -41,12 +43,12 @@ The market-data module reads quotes and demand observations from CSV files. Pric
 
 ## 5. Invariants, Concurrency and Edge Conditions
 
-The implementation includes checks for invalid bond terms, unsupported coupon frequencies, duplicate market records, invalid dates, and missing instrument information.
+The implementation checks for invalid bond terms, unsupported coupon frequencies, duplicate market records, invalid dates, and missing instrument information.
 
 The test suite verifies important financial relationships, including:
 
 - Dirty price equals clean price plus accrued interest.
-- Bond prices decrease as yield increases, within the tested conditions.
+- Bond prices decrease as yield increases under tested conditions.
 - Principal is included at maturity.
 - Accrual periods remain contiguous.
 - Repeated calculations produce deterministic results.
@@ -55,7 +57,7 @@ Schedule edge cases, including short and long coupon periods, are also tested. C
 
 ## 6. Empirical Benchmarks and Performance Metrics
 
-The current implementation passed **282 automated tests in 23.13 seconds** in a clean Python virtual environment.
+The current implementation has passed **294 automated tests** in the local Python virtual environment.
 
 Observed local performance results include:
 
@@ -78,8 +80,8 @@ Future improvements could include streaming data ingestion, controlled parallel 
 
 ChatGPT was used during development to discuss architecture, review implementation approaches, troubleshoot errors, and improve documentation.
 
-One incorrect suggestion involved the expected value in a price-elasticity test. The initial expectation did not match the midpoint elasticity formula. I checked the calculation independently, corrected the expected value, and reran the tests.
+One incorrect suggestion involved the expected value in a price-elasticity test. The initial expectation did not match the midpoint elasticity formula. The calculation was checked independently, the expected value was corrected, and the tests were rerun.
 
-During QuantLib validation, a price comparison also initially differed because QuantLib quoted prices per 100 of face value while BondX used a different face-value scale. The comparison was corrected by normalizing the price scale and aggregating equivalent cash flows by payment date.
+During QuantLib validation, a price comparison initially differed because QuantLib quoted prices per 100 of face value while BondX used a different face-value scale. The comparison was corrected by normalizing the price scale and aggregating equivalent cash flows by payment date.
 
 AI assistance was treated as a development aid. Calculations, implementation changes, and test results were checked rather than accepted without verification.
