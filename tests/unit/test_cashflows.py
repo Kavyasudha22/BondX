@@ -9,6 +9,8 @@ from bondx.core.models import BondTerms
 from bondx.conventions.day_count import DayCountConvention
 from bondx.analytics.cashflows import generate_coupon_cashflows
 from bondx.conventions.schedule import StubType
+from bondx.conventions.calendars import HolidayCalendar
+from bondx.conventions.schedule import BusinessDayConvention
 
 
 def create_cashflow():
@@ -388,3 +390,96 @@ def test_cashflows_cover_bond_lifetime():
 
     assert cashflows[0].accrual_start == bond.issue_date
     assert cashflows[-1].accrual_end == bond.maturity_date
+
+def test_modified_following_adjusts_payment_at_month_end():
+    bond = BondTerms(
+        face_value=Decimal("10000"),
+        annual_coupon_rate=Decimal("0.08"),
+        issue_date=date(2027, 7, 1),
+        maturity_date=date(2028, 1, 1),
+        coupon_frequency_per_year=2,
+    )
+
+    cashflows = generate_coupon_cashflows(
+        bond,
+        DayCountConvention.ACTUAL_365_FIXED,
+        calendar=HolidayCalendar(),
+        payment_convention=BusinessDayConvention.MODIFIED_FOLLOWING,
+    )
+
+    final_cashflow = cashflows[-1]
+
+    assert final_cashflow.accrual_end == date(2028, 1, 1)
+    assert final_cashflow.payment_date == date(2028, 1, 3)
+
+
+def test_following_adjusts_configured_holiday():
+    bond = BondTerms(
+        face_value=Decimal("10000"),
+        annual_coupon_rate=Decimal("0.08"),
+        issue_date=date(2027, 1, 1),
+        maturity_date=date(2027, 7, 1),
+        coupon_frequency_per_year=2,
+    )
+
+    calendar = HolidayCalendar(
+        holidays=frozenset({date(2027, 7, 1)})
+    )
+
+    cashflows = generate_coupon_cashflows(
+        bond,
+        DayCountConvention.ACTUAL_365_FIXED,
+        calendar=calendar,
+        payment_convention=BusinessDayConvention.FOLLOWING,
+    )
+
+    assert cashflows[-1].accrual_end == date(2027, 7, 1)
+    assert cashflows[-1].payment_date == date(2027, 7, 2)
+
+
+def test_adjusted_cashflow_payment_dates_are_ordered():
+    bond = BondTerms(
+        face_value=Decimal("10000"),
+        annual_coupon_rate=Decimal("0.08"),
+        issue_date=date(2027, 1, 1),
+        maturity_date=date(2029, 1, 1),
+        coupon_frequency_per_year=2,
+    )
+
+    cashflows = generate_coupon_cashflows(
+        bond,
+        DayCountConvention.ACTUAL_365_FIXED,
+        calendar=HolidayCalendar(),
+        payment_convention=BusinessDayConvention.FOLLOWING,
+    )
+
+    payment_dates = [
+        cashflow.payment_date for cashflow in cashflows
+    ]
+
+    assert payment_dates == sorted(payment_dates)
+    assert len(payment_dates) == len(set(payment_dates))
+
+def test_modified_following_moves_back_when_next_month():
+    bond = BondTerms(
+        face_value=Decimal("10000"),
+        annual_coupon_rate=Decimal("0.08"),
+        issue_date=date(2027, 9, 30),
+        maturity_date=date(2028, 3, 31),
+        coupon_frequency_per_year=2,
+    )
+
+    calendar = HolidayCalendar(
+        holidays=frozenset({date(2028, 3, 31)})
+    )
+
+    cashflows = generate_coupon_cashflows(
+        bond,
+        DayCountConvention.ACTUAL_365_FIXED,
+        end_of_month=True,
+        calendar=calendar,
+        payment_convention=BusinessDayConvention.MODIFIED_FOLLOWING,
+    )
+
+    assert cashflows[-1].accrual_end == date(2028, 3, 31)
+    assert cashflows[-1].payment_date == date(2028, 3, 30)

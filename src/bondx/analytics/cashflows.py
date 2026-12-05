@@ -12,7 +12,14 @@ from bondx.conventions.day_count import (
     DayCountConvention,
     year_fraction,
 )
+from bondx.conventions.calendars import (
+    HolidayCalendar,
+    adjust_payment_dates,
+)
 
+from bondx.conventions.schedule import (
+    BusinessDayConvention,
+)
 
 @dataclass(frozen=True)
 class CashFlow:
@@ -85,6 +92,8 @@ def generate_coupon_cashflows(
     first_coupon_date: date | None = None,
     penultimate_coupon_date: date | None = None,
     end_of_month: bool = False,
+    calendar: HolidayCalendar | None = None,
+    payment_convention: BusinessDayConvention = BusinessDayConvention.UNADJUSTED,
 ) -> tuple[CashFlow, ...]:
     """
     Generate regular coupon cash flows for a fixed-rate bond.
@@ -115,11 +124,39 @@ def generate_coupon_cashflows(
         end_of_month=end_of_month,
     )
 
+    if not isinstance(payment_convention, BusinessDayConvention):
+        raise TypeError(
+            "payment_convention must be a BusinessDayConvention"
+        )
+
+    if calendar is not None and not isinstance(calendar, HolidayCalendar):
+        raise TypeError("calendar must be a HolidayCalendar")
+
+    if (
+        payment_convention != BusinessDayConvention.UNADJUSTED
+        and calendar is None
+    ):
+        raise ValueError(
+            "A calendar is required for business-day adjustment"
+        )
+
+    contractual_payment_dates = tuple(schedule[1:])
+
+    if calendar is None:
+        adjusted_payment_dates = contractual_payment_dates
+    else:
+        adjusted_payment_dates = adjust_payment_dates(
+            contractual_payment_dates,
+            payment_convention.value,
+            calendar,
+        )
+
     cashflows = []
 
-    for start_date, end_date in zip(
+    for start_date, end_date, payment_date in zip(
         schedule,
         schedule[1:],
+        adjusted_payment_dates,
     ):
         fraction = year_fraction(
             start_date,
@@ -142,7 +179,7 @@ def generate_coupon_cashflows(
         cashflow = CashFlow(
             accrual_start=start_date,
             accrual_end=end_date,
-            payment_date=end_date,
+            payment_date=payment_date,
             year_fraction=fraction,
             coupon_amount=coupon_amount,
             principal_amount=principal_amount,
