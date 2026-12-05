@@ -14,16 +14,14 @@ class DayCountConvention(str, Enum):
 
 
 def _validate_dates(start_date: date, end_date: date) -> None:
-    if not isinstance(start_date, date):
+    if type(start_date) is not date:
         raise TypeError("start_date must be a date")
 
-    if not isinstance(end_date, date):
+    if type(end_date) is not date:
         raise TypeError("end_date must be a date")
 
     if start_date >= end_date:
         raise ValueError("start_date must be before end_date")
-
-
 def _is_leap_year(year: int) -> bool:
     return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 

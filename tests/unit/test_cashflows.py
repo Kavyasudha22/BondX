@@ -1,5 +1,4 @@
-
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
@@ -483,3 +482,14 @@ def test_modified_following_moves_back_when_next_month():
 
     assert cashflows[-1].accrual_end == date(2028, 3, 31)
     assert cashflows[-1].payment_date == date(2028, 3, 30)
+
+def test_cashflow_rejects_datetime_values():
+    with pytest.raises(TypeError):
+        CashFlow(
+            accrual_start=datetime(2027, 1, 1, 12, 0),
+            accrual_end=datetime(2027, 7, 1, 12, 0),
+            payment_date=datetime(2027, 7, 1, 12, 0),
+            year_fraction=Decimal("0.5"),
+            coupon_amount=Decimal("400"),
+            principal_amount=Decimal("0"),
+        )

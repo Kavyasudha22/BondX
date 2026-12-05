@@ -21,6 +21,7 @@ The current implementation includes:
 - **Price elasticity:** Estimates the relationship between changes in market price and quantity demanded using the midpoint method.
 - **Market data processing:** Reads market quotes, demand observations, and contractual bond details from CSV files.
 - **Independent validation:** Uses QuantLib in the development test suite to compare selected financial calculations against an independent implementation.
+- **Interactive dashboard:** Provides a Streamlit interface for entering bond details and viewing valuation, yield, risk, cash-flow, and price-elasticity results.
 
 ## Technology Stack
 
@@ -30,6 +31,8 @@ The current implementation includes:
 | Decimal | High-precision arithmetic |
 | Pytest | Automated testing |
 | QuantLib | Independent financial validation |
+| Streamlit | Interactive dashboard |
+| Pandas | Cash-flow table and chart presentation |
 | CSV | Sample market and bond data |
 
 ## Project Structure
@@ -58,6 +61,7 @@ BondX/
 │
 ├── docs/
 ├── frontend/
+│   └── app.py
 ├── README.md
 ├── SUBMISSION.md
 ├── pyproject.toml
@@ -98,6 +102,14 @@ Install BondX in editable mode:
 python -m pip install --no-deps -e .
 ```
 
+### 4. Install dashboard dependencies
+
+The interactive dashboard is optional. Install its dependencies using:
+
+```powershell
+python -m pip install -e ".[dashboard]"
+```
+
 ## Running BondX
 
 Once the dependencies are installed, the sample workflow can be executed with a single command:
@@ -120,6 +132,27 @@ The input CSV files can also be changed using command-line arguments:
 python -m bondx --market data/market/sample_quotes.csv --demand data/demand/sample_demand.csv --bonds data/bonds/sample_bonds.csv
 ```
 
+## Running the Dashboard
+
+BondX includes an optional interactive dashboard for bond valuation and risk analysis.
+
+Start the dashboard using:
+
+```powershell
+python -m streamlit run frontend/app.py
+```
+
+The dashboard allows users to enter bond terms, select supported day-count conventions and coupon frequencies, and calculate:
+
+- Clean price, dirty price, and accrued interest
+- Yield to maturity
+- Macaulay and modified duration
+- Convexity
+- Price elasticity of demand
+- Coupon and principal cash-flow schedules
+
+The dashboard uses the existing BondX pricing and analytics functions rather than maintaining a separate pricing implementation.
+
 ## Running the Tests
 
 Automated tests are an important part of the project because financial calculations need to remain consistent across different inputs and market conditions.
@@ -127,10 +160,10 @@ Automated tests are an important part of the project because financial calculati
 Run the complete test suite using:
 
 ```powershell
-pytest -v
+python -m pytest -v
 ```
 
-The current implementation has successfully passed **282 automated tests**, covering unit tests, integration workflows, financial invariants, independent validation, and performance checks.
+The current implementation has successfully passed **294 automated tests**, covering unit tests, integration workflows, financial invariants, independent validation, and performance checks.
 
 ## Design Considerations
 
@@ -141,12 +174,13 @@ A few decisions guide the implementation of BondX:
 - Invalid inputs and unsupported conventions are rejected rather than silently accepted.
 - Pricing calculations are checked against financial invariants and selected QuantLib reference results.
 - Performance tests cover both individual bond pricing and larger portfolio workloads.
+- The dashboard calls the existing engine functions, keeping financial calculations separate from the presentation layer.
 
 ## Current Status
 
-The core pricing engine, market-data integration, risk analytics, command-line workflow, and automated test suite have been implemented.
+The core pricing engine, market-data integration, risk analytics, command-line workflow, and interactive dashboard have been implemented.
 
-The project includes a pinned development dependency lockfile and has been tested in a clean Python virtual environment. The current automated test suite contains 282 passing tests.
+The project includes a pinned development dependency lockfile and has been tested in a Python virtual environment. The current automated test suite contains 294 passing tests.
 
 Further work can focus on extending validation across additional bond conventions and improving the empirical evaluation of the pricing model.
 

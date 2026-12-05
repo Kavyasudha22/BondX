@@ -40,7 +40,7 @@ def calculate_dirty_price(
     if not all(isinstance(cf, CashFlow) for cf in cashflows):
         raise TypeError("Every item must be a CashFlow instance")
 
-    if not isinstance(settlement_date, date):
+    if type(settlement_date) is not date:
         raise TypeError("settlement_date must be a date")
 
     if not isinstance(annual_yield, Decimal):
@@ -139,7 +139,7 @@ def calculate_bond_valuation(
     if not all(isinstance(cf, CashFlow) for cf in cashflows):
         raise TypeError("Every item must be a CashFlow instance")
 
-    if not isinstance(settlement_date, date):
+    if type(settlement_date) is not date:
         raise TypeError("settlement_date must be a date")
 
     # Select the coupon period containing settlement.

@@ -27,7 +27,7 @@ def calculate_accrued_interest(
     if not isinstance(cashflow, CashFlow):
         raise TypeError("cashflow must be a CashFlow instance")
 
-    if not isinstance(settlement_date, date):
+    if type(settlement_date) is not date:
         raise TypeError("settlement_date must be a date")
 
     if not isinstance(convention, DayCountConvention):

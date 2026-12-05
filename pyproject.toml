@@ -16,6 +16,10 @@ dev = [
     "QuantLib==1.44"
 ]
 
+dashboard = [
+    "streamlit==1.68.0"
+]
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 

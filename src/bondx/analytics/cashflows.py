@@ -40,7 +40,7 @@ class CashFlow:
             "payment_date",
         ):
             value = getattr(self, field_name)
-            if not isinstance(value, date):
+            if type(value) is not date:
                 raise TypeError(f"{field_name} must be a date")
 
         if self.accrual_start >= self.accrual_end:

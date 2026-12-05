@@ -1,6 +1,5 @@
-
-from datetime import date
 from decimal import Decimal
+from datetime import date, datetime
 
 import pytest
 
@@ -140,3 +139,11 @@ def test_thirty_360_us_across_year_end():
     result = thirty_360_us(start, end)
 
     assert result == Decimal(30) / Decimal(360)
+
+
+def test_day_count_rejects_datetime_inputs():
+    with pytest.raises(TypeError):
+        actual_360(
+            datetime(2027, 1, 1, 12, 0),
+            datetime(2027, 4, 1, 12, 0),
+        )

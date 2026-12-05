@@ -1,5 +1,4 @@
-
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
@@ -314,3 +313,24 @@ def test_convexity_matches_finite_difference(sample_cashflows):
     assert abs(
         analytical_convexity - numerical_convexity
     ) < Decimal("0.0001")
+
+def test_duration_rejects_datetime_settlement(sample_cashflows):
+    with pytest.raises(TypeError, match="settlement_date must be a date"):
+        calculate_duration(
+            sample_cashflows,
+            datetime(2026, 1, 1, 12, 0),
+            Decimal("0.08"),
+            2,
+            DayCountConvention.ACTUAL_365_FIXED,
+        )
+
+
+def test_convexity_rejects_datetime_settlement(sample_cashflows):
+    with pytest.raises(TypeError, match="settlement_date must be a date"):
+        calculate_convexity(
+            sample_cashflows,
+            datetime(2026, 1, 1, 12, 0),
+            Decimal("0.08"),
+            2,
+            DayCountConvention.ACTUAL_365_FIXED,
+        )

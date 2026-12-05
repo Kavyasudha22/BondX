@@ -1,10 +1,11 @@
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
 
 from bondx.core.models import BondTerms
+
 
 
 def create_valid_bond():
@@ -74,3 +75,13 @@ def test_bond_terms_are_immutable():
 
     with pytest.raises(AttributeError):
         bond.face_value = Decimal("2000")
+
+def test_bond_dates_must_not_be_datetime():
+    with pytest.raises(TypeError):
+        BondTerms(
+            face_value=Decimal("1000"),
+            annual_coupon_rate=Decimal("0.05"),
+            issue_date=datetime(2026, 1, 1, 12, 0),
+            maturity_date=datetime(2031, 1, 1, 12, 0),
+            coupon_frequency_per_year=2,
+        )

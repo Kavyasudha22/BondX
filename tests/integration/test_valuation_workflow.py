@@ -1,5 +1,4 @@
-
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
@@ -102,3 +101,13 @@ def test_valuation_result_is_immutable(sample_cashflows):
 
     with pytest.raises(AttributeError):
         result.clean_price = Decimal("100")
+
+def test_valuation_rejects_datetime_settlement(sample_cashflows):
+    with pytest.raises(TypeError, match="settlement_date must be a date"):
+        calculate_bond_valuation(
+            cashflows=sample_cashflows,
+            settlement_date=datetime(2026, 4, 1, 12, 0),
+            annual_yield=Decimal("0.08"),
+            frequency=2,
+            convention=DayCountConvention.ACTUAL_365_FIXED,
+        )

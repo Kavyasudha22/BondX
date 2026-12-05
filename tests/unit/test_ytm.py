@@ -1,5 +1,4 @@
-
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
@@ -164,5 +163,15 @@ def test_ytm_rejects_unsupported_frequency(sample_cashflows):
             date(2026, 1, 1),
             Decimal("10000"),
             5,
+            DayCountConvention.ACTUAL_365_FIXED,
+        )
+
+def test_ytm_rejects_datetime_settlement(sample_cashflows):
+    with pytest.raises(TypeError, match="settlement_date must be a date"):
+        calculate_ytm(
+            sample_cashflows,
+            datetime(2026, 1, 1, 12, 0),
+            Decimal("10000"),
+            2,
             DayCountConvention.ACTUAL_365_FIXED,
         )

@@ -35,10 +35,10 @@ class BondTerms:
             raise ValueError("annual_coupon_rate cannot be negative")
 
         # Validate dates.
-        if not isinstance(self.issue_date, date):
+        if type(self.issue_date) is not date:
             raise TypeError("issue_date must be a date")
 
-        if not isinstance(self.maturity_date, date):
+        if type(self.maturity_date) is not date:
             raise TypeError("maturity_date must be a date")
 
         if self.issue_date >= self.maturity_date:

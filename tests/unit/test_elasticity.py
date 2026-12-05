@@ -112,3 +112,50 @@ def test_observation_rejects_non_finite_values():
             market_price=Decimal("NaN"),
             quantity_demanded=Decimal("1000"),
         )
+
+def test_observation_rejects_infinite_values():
+    with pytest.raises(ValueError):
+        DemandObservation(
+            market_price=Decimal("Infinity"),
+            quantity_demanded=Decimal("1000"),
+        )
+
+    with pytest.raises(ValueError):
+        DemandObservation(
+            market_price=Decimal("100"),
+            quantity_demanded=Decimal("Infinity"),
+        )
+
+
+def test_elasticity_rejects_invalid_observation_types():
+    valid_observation = DemandObservation(
+        market_price=Decimal("100"),
+        quantity_demanded=Decimal("1000"),
+    )
+
+    with pytest.raises(TypeError):
+        calculate_price_elasticity(
+            "invalid",
+            valid_observation,
+        )
+
+    with pytest.raises(TypeError):
+        calculate_price_elasticity(
+            valid_observation,
+            None,
+        )
+
+
+def test_elasticity_is_zero_when_quantity_is_unchanged():
+    first = DemandObservation(
+        market_price=Decimal("100"),
+        quantity_demanded=Decimal("1000"),
+    )
+    second = DemandObservation(
+        market_price=Decimal("120"),
+        quantity_demanded=Decimal("1000"),
+    )
+
+    result = calculate_price_elasticity(first, second)
+
+    assert result == Decimal("0")

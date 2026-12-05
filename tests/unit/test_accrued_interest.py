@@ -1,5 +1,4 @@
-
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
@@ -87,4 +86,21 @@ def test_accrued_interest_rejects_invalid_convention(sample_cashflow):
             sample_cashflow,
             date(2026, 4, 1),
             "ACTUAL_365_FIXED",
+        )
+
+def test_accrued_interest_rejects_datetime_settlement():
+    cashflow = CashFlow(
+        accrual_start=date(2026, 1, 1),
+        accrual_end=date(2026, 7, 1),
+        payment_date=date(2026, 7, 1),
+        year_fraction=Decimal("0.4958904109589041095890410959"),
+        coupon_amount=Decimal("400.00"),
+        principal_amount=Decimal("0"),
+    )
+
+    with pytest.raises(TypeError, match="settlement_date must be a date"):
+        calculate_accrued_interest(
+            cashflow,
+            datetime(2026, 4, 1, 12, 0),
+            DayCountConvention.ACTUAL_365_FIXED,
         )
