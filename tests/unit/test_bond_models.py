@@ -64,8 +64,8 @@ def test_coupon_frequency_must_be_supported():
             face_value=Decimal("1000"),
             annual_coupon_rate=Decimal("0.05"),
             issue_date=date(2026, 1, 1),
-            maturity_date=date(2031, 1, 1),
-            coupon_frequency_per_year=3,
+            maturity_date=date(2030, 1, 1),
+            coupon_frequency_per_year=5,
         )
 
 
