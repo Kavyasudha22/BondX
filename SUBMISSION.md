@@ -3,7 +3,7 @@
 **Candidate Name:** Issarapu Kavya Sudha
 **Institution & Roll Identifier:** VIT AP University | 23BCE9379
 **GitHub Repository:** https://github.com/Kavyasudha22/BondX
-**Target Commit Hash:** 5258237cab2c19b12e979778bf0b0fe0f114a8df
+**Target Commit Hash:** 5a4ab84e65ec01591b874cf3fd25907aed608975
 
 ## 1. Problem Definition
 
@@ -27,13 +27,11 @@ The implementation separates contractual bond information from market observatio
 
 ## 3. User Interface Design
 
-BondX provides a command-line interface and an optional Streamlit dashboard. The command `python -m bondx` processes the supplied sample data and displays valuation and risk results. Users can also select an individual instrument using its ID.
+BondX provides a command-line interface and an optional Streamlit dashboard. The command `python -m bondx` processes the supplied sample data and displays valuation and risk results.
 
 The dashboard allows users to enter bond terms, select coupon frequencies and supported day-count conventions, and calculate bond valuation and risk metrics. It also displays cash-flow schedules, a cash-flow chart, yield to maturity, and price elasticity. The dashboard calls the existing BondX analytics functions rather than implementing a separate pricing engine.
 
 ## 4. System Architecture and Technical Approach
-
-The application is organized into separate modules for core bond models, financial conventions, analytics, and market-data processing.
 
 Python's `Decimal` arithmetic is used for financial calculations to reduce precision problems associated with binary floating-point numbers. Immutable data models help maintain validated bond terms during calculations.
 
@@ -73,8 +71,6 @@ These results were obtained using Python 3.11 in a local Windows development env
 The project prioritizes deterministic calculations, validation, and maintainability over premature optimization. Decimal arithmetic provides clearer financial precision but can require more processing time than native floating-point operations.
 
 CSV files keep the implementation simple and reproducible, although they are not suitable for large-scale concurrent market-data ingestion. At ten times the current portfolio workload, repeated object creation, sequential processing, and CSV input handling are likely areas for optimization.
-
-Future improvements could include streaming data ingestion, controlled parallel valuation, caching reusable schedules, and profiling before introducing more complex infrastructure.
 
 ## 8. AI Assistance Audit Log
 
