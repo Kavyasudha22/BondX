@@ -26,3 +26,6 @@ htmlcov/
 # Build output
 build/
 dist/
+
+# Local Python environments
+.venv*/
